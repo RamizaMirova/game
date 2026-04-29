@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Player vs Bot Game</title>
+<style>
+  body { background:#111; color:white; text-align:center; font-family:Arial; }
+  canvas { background:#222; display:block; margin:10px auto; }
+  button { padding:10px 20px; font-size:16px; }
+</style>
+</head>
+<body>
+
+<h2>🎮 Player vs Bot (3 Level)</h2>
+
+<canvas id="c" width="800" height="400"></canvas>
+
+<br>
+<button onclick="shoot()">🔥 OTISH</button>
+<button onclick="nextLevel()">Next Level</button>
+
+<p id="info"></p>
+
+<script>
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+
+let level = 1;
+
+let player = { x:100, y:200, hp:3, ammo:5 };
+let bot = { x:700, y:200, hp:3, ammo:5 };
+
+let bullets = [];
+let gameOver = false;
+
+function setLevel(){
+  if(level === 1){
+    player.ammo = 5;
+    bot.ammo = 5;
+  }
+  if(level === 2){
+    player.ammo = 3;
+    bot.ammo = 3;
+  }
+  if(level === 3){
+    player.ammo = 1;
+    bot.ammo = 1;
+  }
+  bullets = [];
+}
+
+function shoot(){
+  if(gameOver || player.ammo <= 0) return;
+
+  bullets.push({ x:player.x, y:player.y, vx:6, owner:"player" });
+  player.ammo--;
+
+  botAutoShoot();
+
+  // LEVEL 3: tezkor duel
+  if(level === 3){
+    checkWinnerFast();
+  }
+}
+
+function botAutoShoot(){
+  if(bot.ammo <= 0 || gameOver) return;
+
+  setTimeout(()=>{
+    bullets.push({ x:bot.x, y:bot.y, vx:-6, owner:"bot" });
+    bot.ammo--;
+  }, 500);
+}
+
+function checkWinnerFast(){
+  if(player.ammo === 0 && bot.ammo === 0){
+    setTimeout(()=>{
+      if(!gameOver){
+        alert("⚡ Level 3 tugadi!");
+      }
+    }, 600);
+  }
+}
+
+function update(){
+  ctx.clearRect(0,0,800,400);
+
+  // players
+  draw(player.x, player.y, "blue");
+  draw(bot.x, bot.y, "red");
+
+  bullets.forEach(b=>{
+    b.x += b.vx;
+
+    ctx.fillStyle="yellow";
+    ctx.fillRect(b.x,b.y,10,3);
+
+    let target = b.owner === "player" ? bot : player;
+
+    if(Math.abs(b.x - target.x) < 20){
+      target.hp--;
+
+      if(target.hp <= 0 && !gameOver){
+        gameOver = true;
+        alert(b.owner === "player" ? "🎉 SEN YUTDING!" : "💀 BOT YUTDI!");
+        location.reload();
+      }
+    }
+  });
+
+  document.getElementById("info").innerText =
+    `Level: ${level} | Sen HP:${player.hp} Ammo:${player.ammo} | Bot HP:${bot.hp} Ammo:${bot.ammo}`;
+
+  requestAnimationFrame(update);
+}
+
+function draw(x,y,color){
+  ctx.fillStyle=color;
+  ctx.fillRect(x,y,25,40);
+}
+
+function nextLevel(){
+  if(level < 3){
+    level++;
+    player.hp = 3;
+    bot.hp = 3;
+    setLevel();
+  } else {
+    alert("🔥 Oxirgi level!");
+  }
+}
+
+setLevel();
+update();
+</script>
+
+</body>
+</html>
